@@ -20,6 +20,8 @@
 		BB5F9E3F2C339F7D00D2ECC7 /* Tile.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0CAA9B2C06D2AF003D2A1D /* Tile.swift */; };
 		BB5F9E402C339F7D00D2ECC7 /* TileMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1104182C1151DA00D3D56E /* TileMenu.swift */; };
 		BB5F9E412C339F7D00D2ECC7 /* Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBD22CD02C0A074600A81536 /* Extensions.swift */; };
+		BBF0A1C12EF0000000A0ABB2 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = BBF0A1C02EF0000000A0ABB2 /* AppIcon.icon */; };
+		BBF0A1C22EF0000000A0ABB2 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = BBF0A1C02EF0000000A0ABB2 /* AppIcon.icon */; };
 		BB5F9E442C339F7D00D2ECC7 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BBC171642C06B2D200CF9211 /* Assets.xcassets */; };
 		BB5F9E452C339F7D00D2ECC7 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = BB4970592C096EC000DFC15A /* Localizable.xcstrings */; };
 		BB5F9E462C339F7D00D2ECC7 /* Credits.rtf in Resources */ = {isa = PBXBuildFile; fileRef = BB75532B2C0E421300AB4671 /* Credits.rtf */; };
@@ -55,6 +57,7 @@
 		BBC1715D2C06B2D100CF9211 /* Settings Pal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Settings Pal.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		BBC171602C06B2D100CF9211 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		BBC171622C06B2D100CF9211 /* MainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainView.swift; sourceTree = "<group>"; };
+		BBF0A1C02EF0000000A0ABB2 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		BBC171642C06B2D200CF9211 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		BBD22CD02C0A074600A81536 /* Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Extensions.swift; sourceTree = "<group>"; };
 		BBDA95612C0DFDCD004582F5 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -123,6 +126,7 @@
 				BB0CAA9B2C06D2AF003D2A1D /* Tile.swift */,
 				BB1A09A62C0CE5F6008C3673 /* Theme.swift */,
 				BBD22CD02C0A074600A81536 /* Extensions.swift */,
+				BBF0A1C02EF0000000A0ABB2 /* AppIcon.icon */,
 				BBC171642C06B2D200CF9211 /* Assets.xcassets */,
 				BB4970592C096EC000DFC15A /* Localizable.xcstrings */,
 				BB82388E2D36043F00A0ABB2 /* SettingsPal.entitlements */,
@@ -233,6 +237,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BBF0A1C12EF0000000A0ABB2 /* AppIcon.icon in Resources */,
 				BB5F9E442C339F7D00D2ECC7 /* Assets.xcassets in Resources */,
 				BB5F9E452C339F7D00D2ECC7 /* Localizable.xcstrings in Resources */,
 				BBE5E7C42D3BFFEE00F951B0 /* Assets.xcassets in Resources */,
@@ -244,6 +249,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BBF0A1C22EF0000000A0ABB2 /* AppIcon.icon in Resources */,
 				BBC171652C06B2D200CF9211 /* Assets.xcassets in Resources */,
 				BB49705A2C096EC000DFC15A /* Localizable.xcstrings in Resources */,
 				BBE5E7C32D3BFFEE00F951B0 /* Assets.xcassets in Resources */,
