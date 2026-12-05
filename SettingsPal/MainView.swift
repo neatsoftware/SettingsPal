@@ -23,10 +23,14 @@ struct MainView: View {
                 .padding(.top, appState.theme.alternatingPaneOffset)
         }
         .toolbar {
-            ToolbarItemGroup(placement: .navigation) {
-                TileMenu()
+            // Hides the glass on macOS 26+. SearchSpacer compresses the search box so it's not so wide
+            if #available(macOS 26, *) {
+                ToolbarItem(placement: .navigation) { TileMenu() }.sharedBackgroundVisibility(.hidden)
+                ToolbarItem { SearchSpacer() }.sharedBackgroundVisibility(.hidden)
+            } else {
+                ToolbarItem(placement: .navigation) { TileMenu() }
+                ToolbarItem { SearchSpacer() }
             }
-            ToolbarItem { Button("") {}.frame(width: 170).buttonStyle(.plain) } // Compresses the search box so it's not so wide
         }
         .navigationTitle("Settings Pal")
         .fixedSize()
@@ -43,6 +47,12 @@ struct MainView: View {
         .onAppear {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1, execute: { NSApp.keyWindow?.makeFirstResponder(nil) }) // Prevents a focus ring on the first tile on launch
         }
+    }
+}
+
+private struct SearchSpacer: View {
+    var body: some View {
+        Button("") {}.frame(width: 170).buttonStyle(.plain).focusable(false).accessibilityHidden(true)
     }
 }
 

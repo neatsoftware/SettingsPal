@@ -17,7 +17,7 @@ struct SettingsPalApp: App {
 }
 
 struct SettingsPalMainScene: Scene {
-    private let appState = AppState()
+    @StateObject private var appState = AppState()
 
     var body: some Scene {
         WindowGroup {
@@ -33,7 +33,7 @@ struct SettingsPalMainScene: Scene {
             #if !APP_STORE
             CommandGroup(after: .appInfo) {
                 Button(localize("check_for_updates")) {
-                    appState.sparkle.checkForUpdates()
+                    appState.sparkle.checkForUpdates(nil)
                 }
             }
             #endif

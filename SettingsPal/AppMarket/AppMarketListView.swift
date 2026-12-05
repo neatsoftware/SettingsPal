@@ -8,16 +8,24 @@
 import SwiftUI
 
 public struct AppMarketListView: View {
-    public let apps: [AppMarketApp]
-
-    public init(apps: [AppMarketApp] = AppMarketManifest.allButSelf) {
-        self.apps = apps
-    }
+    public init() {}
 
     public var body: some View {
-        DividedVStack {
-            ForEach(apps) { app in
-                ItemView(app: app)
+        VStack(alignment: .leading, spacing: 20) {
+            ForEach(AppMarketManifest.sections, id: \.title) { section in
+                GroupBox {
+                    VStack(alignment: .leading, spacing: 8) {
+                        ForEach(section.apps) { app in
+                            if app.id != section.apps.first?.id {
+                                Divider()
+                            }
+                            ItemView(app: app)
+                        }
+                    }
+                    .padding(4)
+                } label: {
+                    Text(section.title).font(.headline).padding(.bottom, 4)
+                }
             }
         }
     }

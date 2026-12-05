@@ -30,3 +30,6 @@ playground.xcworkspace
 # .swiftpm
 
 .build/
+
+build/
+.DS_Store

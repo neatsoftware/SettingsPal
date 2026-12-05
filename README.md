@@ -11,4 +11,4 @@ Launches the default Settings app to the appropriate section. (Not a full recrea
 #### Open sourced by: [Neat Software Co.](https://neat.software/apps)
 
 Free to build and use.  
-Fully packaged version [available here](https://store.neat.software/buy/dc9c26e4-ef98-43ab-ba3c-54d246fa6250)
+Download the latest build from [Releases](https://github.com/neatsoftware/SettingsPal/releases/latest).

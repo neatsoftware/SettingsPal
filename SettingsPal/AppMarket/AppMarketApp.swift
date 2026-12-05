@@ -13,8 +13,16 @@ public struct AppMarketApp {
     let title: String
     let subtitle: String
     let image: String
-    let imageIsPrecomposed: Bool
     let websiteUrl: URL?
+    let platforms: [Platform]
+
+    enum Platform {
+        case iOS, macOS, visionOS
+    }
+
+    var isUniversal: Bool {
+        platforms.contains(.iOS) && platforms.contains(.macOS)
+    }
 }
 
 extension AppMarketApp: Identifiable {

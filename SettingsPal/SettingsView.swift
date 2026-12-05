@@ -30,12 +30,9 @@ struct SettingsView: View {
                 Label("General", systemImage: "gearshape")
             }
 
-            VStack {
-                GroupBox {
-                    AppMarketListView()
-                } label: {
-                    Text("More Apps by Neat Software").font(.headline).padding(.bottom, 10)
-                }
+            VStack(alignment: .leading, spacing: 16) {
+                Text("More Apps by Neat Software").font(.title3.weight(.semibold))
+                AppMarketListView()
             }
             .padding(30)
             .tabItem {
