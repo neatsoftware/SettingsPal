@@ -36,6 +36,9 @@ struct MainView: View {
         .fixedSize()
         .animation(.easeOut(duration: 0.12), value: appState.searchText)
         .searchable(text: $appState.searchText, placement: .toolbar)
+        .onSubmit(of: .search) {
+            TileSearch.bestMatch(for: appState.searchText, theme: appState.theme)?.open()
+        }
         .background {
             ZStack {
                 appState.theme.backgroundView
@@ -45,7 +48,10 @@ struct MainView: View {
             }
         }
         .onAppear {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1, execute: { NSApp.keyWindow?.makeFirstResponder(nil) }) // Prevents a focus ring on the first tile on launch
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                NSApp.keyWindow?.makeFirstResponder(nil) // Prevents a focus ring on the first tile on launch
+                lockSearchFieldWidth()
+            }
         }
     }
 }

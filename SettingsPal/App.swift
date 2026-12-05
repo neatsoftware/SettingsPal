@@ -27,6 +27,12 @@ struct SettingsPalMainScene: Scene {
         .windowToolbarStyle(.unified)
         .commands {
             CommandGroup(replacing: .newItem) {}
+            CommandGroup(after: .textEditing) {
+                Button(localize("find")) {
+                    focusSearchField()
+                }
+                .keyboardShortcut("f")
+            }
             CommandGroup(after: .toolbar) {
                 TileMenuItems().environmentObject(appState)
             }
@@ -44,6 +50,43 @@ struct SettingsPalMainScene: Scene {
         }
         .windowResizability(.contentSize)
         .windowToolbarStyle(.expanded)
+    }
+}
+
+/// Stops the toolbar search field from growing wider when it becomes active
+@MainActor func lockSearchFieldWidth() {
+    for window in NSApp.windows {
+        for case let searchItem as NSSearchToolbarItem in window.toolbar?.items ?? [] {
+            searchItem.preferredWidthForSearchField = searchItem.searchField.frame.width
+        }
+    }
+}
+
+/// Focuses the toolbar search field of the main window, bringing that window forward if needed
+@MainActor private func focusSearchField() {
+    for window in NSApp.orderedWindows {
+        for item in window.toolbar?.items ?? [] {
+            if let searchItem = item as? NSSearchToolbarItem {
+                window.makeKeyAndOrderFront(nil)
+                searchItem.beginSearchInteraction()
+                return
+            }
+            if let field = item.view?.firstDescendant(ofType: NSSearchField.self) {
+                window.makeKeyAndOrderFront(nil)
+                window.makeFirstResponder(field)
+                return
+            }
+        }
+    }
+}
+
+private extension NSView {
+    func firstDescendant<T: NSView>(ofType type: T.Type) -> T? {
+        if let match = self as? T { return match }
+        for subview in subviews {
+            if let match = subview.firstDescendant(ofType: type) { return match }
+        }
+        return nil
     }
 }
 

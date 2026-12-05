@@ -8,27 +8,37 @@
 import SwiftUI
 
 enum Theme: Int, CaseIterable {
-    case classic, modern
+    // Raw values are persisted by @AppStorage: never renumber them
+    case classic = 0, ventura = 1, glass = 2
 
     #if APP_STORE
     // App Store won't allow redistributing the classic icon images
-    static let `default` = Theme.modern
-    static let allCases: [Theme] = [.modern]
+    static let `default` = Theme.ventura
+    private static let baseCases: [Theme] = [.ventura]
     #else
     static let `default` = Theme.classic
+    private static let baseCases: [Theme] = [.classic, .ventura]
     #endif
+
+    /// Glass needs the Liquid Glass APIs from macOS 26
+    static var allCases: [Theme] {
+        if #available(macOS 26, *) { return baseCases + [.glass] }
+        return baseCases
+    }
 
     var title: String {
         switch self {
         case .classic: "Classic"
-        case .modern: "Modern"
+        case .ventura: "Ventura"
+        case .glass: "Glass"
         }
     }
 
     var useTileIcon: Bool {
         switch self {
         case .classic: true
-        case .modern: false
+        case .ventura: false
+        case .glass: false
         }
     }
 
@@ -36,48 +46,54 @@ enum Theme: Int, CaseIterable {
     var backgroundView: some View {
         switch self {
         case .classic: Color.clear
-        case .modern: MaterialView(material: .underWindowBackground)
+        case .ventura: MaterialView(material: .underWindowBackground)
+        case .glass: MaterialView(material: .underWindowBackground)
         }
     }
 
     var tileTextColor: Color {
         switch self {
         case .classic: .secondary
-        case .modern: .primary
+        case .ventura: .primary
+        case .glass: .primary
         }
     }
 
     var tileTextColorPressed: Color {
         switch self {
         case .classic: .primary
-        case .modern: .primary
+        case .ventura: .primary
+        case .glass: .primary
         }
     }
 
     var tilePressedBlendMode: Bool {
         switch self {
         case .classic: true
-        case .modern: false
+        case .ventura: false
+        case .glass: false
         }
     }
 
     var tileContentSpacing: CGFloat {
         switch self {
         case .classic: 4
-        case .modern: 6
+        case .ventura: 6
+        case .glass: 6
         }
     }
 
     var tileColumnSpacing: CGFloat {
         switch self {
         case .classic: 3
-        case .modern: 8
+        case .ventura: 8
+        case .glass: 8
         }
     }
 
     var tileHoverEffect: Bool {
         switch self {
-        case .modern: true
+        case .ventura: true
         default: false
         }
     }
@@ -86,7 +102,8 @@ enum Theme: Int, CaseIterable {
     var userPaneBgView: some View {
         switch self {
         case .classic: Color.clear
-        case .modern: Color.gray.opacity(0.085)
+        case .ventura: Color.gray.opacity(0.085)
+        case .glass: Color.gray.opacity(0.085)
         }
     }
 
@@ -107,26 +124,32 @@ enum Theme: Int, CaseIterable {
     var panePadding: CGFloat {
         switch self {
         case .classic: 12
-        case .modern: 20
+        case .ventura: 20
+        case .glass: 20
         }
     }
 
     var paneRowSpacing: CGFloat {
         switch self {
         case .classic: 4
-        case .modern: 6
+        case .ventura: 6
+        case .glass: 6
         }
     }
 
     var searchSpotlight: Bool {
         switch self {
         case .classic: true
-        case .modern: false
+        case .ventura: false
+        case .glass: false
         }
     }
 
+    /// Tiles drawn as tinted Liquid Glass buttons
+    var glassTiles: Bool { self == .glass }
+
     func titleFor(tile: Tile) -> String {
-        if self == .modern {
+        if self == .ventura || self == .glass {
             switch tile {
             case .general, .desktop, .dock: return localize("tile_\(tile.rawValue)_modern")
             default: return tile.title

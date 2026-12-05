@@ -20,31 +20,28 @@ struct TileButton: View {
     }
 
     var body: some View {
-        let matchesSearch = appState.theme.titleFor(tile: tile).localizedCaseInsensitiveContains(appState.searchText)
+        let matchesSearch = TileSearch.matches(tile, query: appState.searchText, theme: appState.theme)
         Button(action: { tile.open() }, label: {
             VStack(spacing: appState.theme.tileContentSpacing) {
                 if appState.theme.useTileIcon {
                     Image(tile.icon).resizable().frame(width: 40, height: 40)
                 } else {
-                    ZStack {
-                        tile.color
-                        LinearGradient(colors: [.white.opacity(0.35), .white.opacity(0)], startPoint: .top, endPoint: .bottom)
-                        Group {
-                            if tile.customSymbol {
-                                Image(tile.symbol).resizable().scaledToFit()
-                            } else {
-                                Image(systemName: tile.symbol)
-                            }
+                    if appState.theme.glassTiles, #available(macOS 26, *) {
+                        symbol
+                            .frame(width: 40, height: 40)
+                            .glassEffect(.regular.tint(tile.color.opacity(0.85)).interactive(), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                    } else {
+                        ZStack {
+                            tile.color
+                            LinearGradient(colors: [.white.opacity(0.35), .white.opacity(0)], startPoint: .top, endPoint: .bottom)
+                            symbol
                         }
-                        .frame(maxWidth: 28, maxHeight: 28)
-                        .font(.system(size: 20, weight: .regular))
-                        .foregroundStyle(.white).shadow(color: .black.opacity(0.2), radius: 0.5, y: 0.5)
+                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        .shadow(color: .black.opacity(0.1), radius: isHoverEffectOn ? 4 : 1, y: 1)
+                        .scaleEffect(isHoverEffectOn ? 1.05 : 1)
+                        .offset(y: isHoverEffectOn ? -1 : 0)
+                        .frame(width: 40, height: 40)
                     }
-                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                    .shadow(color: .black.opacity(0.1), radius: isHoverEffectOn ? 4 : 1, y: 1)
-                    .scaleEffect(isHoverEffectOn ? 1.05 : 1)
-                    .offset(y: isHoverEffectOn ? -1 : 0)
-                    .frame(width: 40, height: 40)
                 }
 
                 Text(appState.theme.titleFor(tile: tile))
@@ -73,6 +70,21 @@ struct TileButton: View {
                 isHoverEffectOn = hovering
             }
         }
+    }
+}
+
+private extension TileButton {
+    var symbol: some View {
+        Group {
+            if tile.customSymbol {
+                Image(tile.symbol).resizable().scaledToFit()
+            } else {
+                Image(systemName: tile.symbol)
+            }
+        }
+        .frame(maxWidth: 28, maxHeight: 28)
+        .font(.system(size: 20, weight: .regular))
+        .foregroundStyle(.white).shadow(color: .black.opacity(0.2), radius: 0.5, y: 0.5)
     }
 }
 
