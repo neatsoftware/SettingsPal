@@ -42,7 +42,7 @@ enum Tile: String, Identifiable, CaseIterable {
     private var extensionPath: String {
         switch self {
         case .appleId: "systempreferences.AppleIDSettings"
-        case .familySharing: "Family-Settings.extension"
+        case .familySharing: "systempreferences.AppleIDSettings?Family"
         case .general: "Appearance-Settings.extension"
         case .desktop: "Wallpaper-Settings.extension"
         case .dock: "Desktop-Settings.extension"

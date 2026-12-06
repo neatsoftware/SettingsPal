@@ -11,14 +11,8 @@ enum Theme: Int, CaseIterable {
     // Raw values are persisted by @AppStorage: never renumber them
     case classic = 0, ventura = 1, glass = 2
 
-    #if APP_STORE
-    // App Store won't allow redistributing the classic icon images
-    static let `default` = Theme.ventura
-    private static let baseCases: [Theme] = [.ventura]
-    #else
     static let `default` = Theme.classic
     private static let baseCases: [Theme] = [.classic, .ventura]
-    #endif
 
     /// Glass needs the Liquid Glass APIs from macOS 26
     static var allCases: [Theme] {
@@ -47,7 +41,33 @@ enum Theme: Int, CaseIterable {
         switch self {
         case .classic: Color.clear
         case .ventura: MaterialView(material: .underWindowBackground)
-        case .glass: MaterialView(material: .underWindowBackground)
+        case .glass: ZStack {
+            MaterialView(material: .underWindowBackground)
+            MaterialView(material: .windowBackground).opacity(0.725)
+        }
+        }
+    }
+
+    @ViewBuilder
+    var userPaneBgView: some View {
+        switch self {
+        case .classic: Color.clear
+        case .ventura: Color.gray.opacity(0.085)
+        case .glass: Color.gray.opacity(0.125)
+        }
+    }
+
+    var alternatingPaneBgColor: Color? {
+        switch self {
+        case .classic: .secondary.opacity(0.065)
+        default: nil
+        }
+    }
+
+    var alternatingPaneOffset: CGFloat {
+        switch self {
+        case .classic: 10
+        default: 0
         }
     }
 
@@ -95,29 +115,6 @@ enum Theme: Int, CaseIterable {
         switch self {
         case .ventura: true
         default: false
-        }
-    }
-
-    @ViewBuilder
-    var userPaneBgView: some View {
-        switch self {
-        case .classic: Color.clear
-        case .ventura: Color.gray.opacity(0.085)
-        case .glass: Color.gray.opacity(0.085)
-        }
-    }
-
-    var alternatingPaneBgColor: Color? {
-        switch self {
-        case .classic: .secondary.opacity(0.065)
-        default: nil
-        }
-    }
-
-    var alternatingPaneOffset: CGFloat {
-        switch self {
-        case .classic: 10
-        default: 0
         }
     }
 

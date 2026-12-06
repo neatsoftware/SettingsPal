@@ -1,7 +1,7 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "" : {
+    "%lld" : {
 
     },
     "About" : {
@@ -41,6 +41,9 @@
         }
       }
     },
+    "Check out our other apps:" : {
+
+    },
     "check_for_updates" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -72,16 +75,30 @@
     "General" : {
 
     },
+    "grant" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grant"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir"
+          }
+        }
+      }
+    },
     "Grant access to Contacts to display your user info" : {
 
     },
-    "More Apps by Neat Software" : {
+    "Made by Neat Software" : {
 
     },
     "Settings" : {
-
-    },
-    "Settings Pal" : {
 
     },
     "show_all" : {
@@ -118,7 +135,7 @@
         }
       }
     },
-    "Style" : {
+    "Theme" : {
 
     },
     "tile_accessibility" : {
@@ -653,6 +670,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usuarios y\ngrupos"
+          }
+        }
+      }
+    },
+    "version" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versión"
           }
         }
       }

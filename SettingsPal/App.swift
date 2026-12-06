@@ -36,13 +36,11 @@ struct SettingsPalMainScene: Scene {
             CommandGroup(after: .toolbar) {
                 TileMenuItems().environmentObject(appState)
             }
-            #if !APP_STORE
             CommandGroup(after: .appInfo) {
                 Button(localize("check_for_updates")) {
                     appState.sparkle.checkForUpdates(nil)
                 }
             }
-            #endif
         }
 
         Settings {
@@ -53,14 +51,19 @@ struct SettingsPalMainScene: Scene {
     }
 }
 
-/// Stops the toolbar search field from growing wider when it becomes active
-@MainActor func lockSearchFieldWidth() {
-    for window in NSApp.windows {
-        for case let searchItem as NSSearchToolbarItem in window.toolbar?.items ?? [] {
-            searchItem.preferredWidthForSearchField = searchItem.searchField.frame.width
-        }
+/// One fixed width for the toolbar search field in every theme, so it never grows when it becomes active
+@MainActor func lockSearchFieldWidth(_ searchItem: NSSearchToolbarItem) {
+    searchItem.preferredWidthForSearchField = searchFieldWidth
+    let field = searchItem.searchField
+    if !field.constraints.contains(where: { $0.identifier == searchFieldWidthID }) {
+        let constraint = field.widthAnchor.constraint(equalToConstant: searchFieldWidth)
+        constraint.identifier = searchFieldWidthID
+        constraint.isActive = true
     }
 }
+
+private let searchFieldWidth: CGFloat = 180
+private let searchFieldWidthID = "SearchFieldWidth"
 
 /// Focuses the toolbar search field of the main window, bringing that window forward if needed
 @MainActor private func focusSearchField() {
@@ -80,7 +83,7 @@ struct SettingsPalMainScene: Scene {
     }
 }
 
-private extension NSView {
+extension NSView {
     func firstDescendant<T: NSView>(ofType type: T.Type) -> T? {
         if let match = self as? T { return match }
         for subview in subviews {
@@ -94,6 +97,14 @@ class SettingsPalAppDelegate: NSObject, NSApplicationDelegate {
     override init() {
         super.init()
         UserDefaults.standard.set(false, forKey: "NSFullScreenMenuItemEverywhere")
+    }
+
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        // Size the search field as soon as SwiftUI adds it, before the window draws, so it doesn't snap
+        NotificationCenter.default.addObserver(forName: NSToolbar.willAddItemNotification, object: nil, queue: nil) { note in
+            guard let item = note.userInfo?["item"] as? NSSearchToolbarItem else { return }
+            MainActor.assumeIsolated { lockSearchFieldWidth(item) }
+        }
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {

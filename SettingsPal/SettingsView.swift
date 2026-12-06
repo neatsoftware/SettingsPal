@@ -15,15 +15,21 @@ struct SettingsView: View {
             VStack {
                 GroupBox {
                     HStack {
-                        Text("Style").fontWeight(.medium)
+                        Text("Theme").fontWeight(.medium)
                         Spacer()
-                        Picker("Style", selection: $appState.theme.animation(.easeOut(duration: 0.2))) {
+                        Picker("Theme", selection: $appState.theme.animation(.easeOut(duration: 0.2))) {
                             ForEach(Theme.allCases, id: \.self) {
                                 Text($0.title)
                             }
                         }.labelsHidden().fixedSize()
                     }.padding(12)
                 }
+
+                Text(Self.versionText)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
+                    .padding(.top, 16)
             }
             .padding(30)
             .tabItem {
@@ -31,7 +37,10 @@ struct SettingsView: View {
             }
 
             VStack(alignment: .leading, spacing: 16) {
-                Text("More Apps by Neat Software").font(.title3.weight(.semibold))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Made by Neat Software").font(.title3.weight(.semibold))
+                    Text("Check out our other apps:").foregroundStyle(.secondary)
+                }
                 AppMarketListView()
             }
             .padding(30)
@@ -41,6 +50,14 @@ struct SettingsView: View {
         }
         .navigationTitle("Settings")
         .frame(width: 430)
+    }
+}
+
+private extension SettingsView {
+    static var versionText: String {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? ""
+        return "\(localize("version")) \(version)"
     }
 }
 

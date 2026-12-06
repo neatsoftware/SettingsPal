@@ -18,7 +18,16 @@
               0,
               0
             ]
-          }
+          },
+          "opacity-specializations": [
+            {
+              "value": 0.8
+            },
+            {
+              "appearance": "dark",
+              "value": 0.7
+            }
+          ]
         }
       ],
       "shadow": {

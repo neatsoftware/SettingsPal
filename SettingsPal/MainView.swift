@@ -23,16 +23,14 @@ struct MainView: View {
                 .padding(.top, appState.theme.alternatingPaneOffset)
         }
         .toolbar {
-            // Hides the glass on macOS 26+. SearchSpacer compresses the search box so it's not so wide
+            // Hides the glass on macOS 26+
             if #available(macOS 26, *) {
                 ToolbarItem(placement: .navigation) { TileMenu() }.sharedBackgroundVisibility(.hidden)
-                ToolbarItem { SearchSpacer() }.sharedBackgroundVisibility(.hidden)
             } else {
                 ToolbarItem(placement: .navigation) { TileMenu() }
-                ToolbarItem { SearchSpacer() }
             }
         }
-        .navigationTitle("Settings Pal")
+        .navigationTitle("Settings")
         .fixedSize()
         .animation(.easeOut(duration: 0.12), value: appState.searchText)
         .searchable(text: $appState.searchText, placement: .toolbar)
@@ -48,17 +46,12 @@ struct MainView: View {
             }
         }
         .onAppear {
+            appState.keyboardNavigator.start()
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                 NSApp.keyWindow?.makeFirstResponder(nil) // Prevents a focus ring on the first tile on launch
-                lockSearchFieldWidth()
+                appState.selectedTile = nil
             }
         }
-    }
-}
-
-private struct SearchSpacer: View {
-    var body: some View {
-        Button("") {}.frame(width: 170).buttonStyle(.plain).focusable(false).accessibilityHidden(true)
     }
 }
 
@@ -66,6 +59,13 @@ private struct UserPaneView: View {
     let tiles: [Tile]
     @Environment(\.colorScheme) private var colorScheme
     @EnvironmentObject private var appState: AppState
+    @FocusState private var isAvatarFocused: Bool
+
+    private var showsAvatarRing: Bool {
+        guard isAvatarFocused else { return false }
+        if #available(macOS 14, *) { return true }
+        return false // The system ring can't be hidden before macOS 14
+    }
 
     var body: some View {
         HStack {
@@ -78,17 +78,40 @@ private struct UserPaneView: View {
                     Image(systemName: "person.crop.circle.fill")
                 }
 
-                image.resizable()
-                    .frame(width: 64, height: 64).clipShape(Circle())
-                    .foregroundStyle(.white, LinearGradient(colors: colorScheme == .dark ? [.init(white: 0.5), .init(white: 0.3)] : [.init(white: 0.7), .init(white: 0.5)], startPoint: .top, endPoint: .bottom))
+                Button {
+                    Tile.appleId.open()
+                } label: {
+                    HStack(spacing: 10) {
+                        image.resizable()
+                            .frame(width: 64, height: 64).clipShape(Circle())
+                            .foregroundStyle(.white, LinearGradient(colors: colorScheme == .dark ? [.init(white: 0.5), .init(white: 0.3)] : [.init(white: 0.7), .init(white: 0.5)], startPoint: .top, endPoint: .bottom))
+                            .background {
+                                if showsAvatarRing && appState.theme.useTileIcon {
+                                    IconFocusRing(shape: .circle).padding(-IconFocusRing.inset)
+                                }
+                            }
+                            .overlay {
+                                if showsAvatarRing && !appState.theme.useTileIcon {
+                                    Circle().stroke(Color.accentColor, lineWidth: 3).padding(-4)
+                                }
+                            }
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(appState.userName ?? localize("signIn"))
-                        .font(isSignedIn ? .system(size: 18) : .system(size: 13, weight: .bold))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(appState.userName ?? localize("signIn"))
+                                .font(isSignedIn ? .system(size: 18) : .system(size: 13, weight: .bold))
 
-                    Text(isSignedIn ? localize("appleId_desc") : localize("appleIdSignedOut_desc")).font(.system(size: 11))
+                            Text(isSignedIn ? localize("appleId_desc") : localize("appleIdSignedOut_desc")).font(.system(size: 11))
+                        }
+                        .padding(.bottom, 14)
+                    }
+                    .contentShape(Rectangle())
                 }
-                .padding(.bottom, 14)
+                .buttonStyle(.plain)
+                .focused($isAvatarFocused)
+                .modifier(SystemFocusRingHidden())
+                .onChange(of: isAvatarFocused) { focused in
+                    if focused { appState.selectedTile = nil }
+                }
 
                 if appState.contactsStatus != .authorized {
                     Button {
@@ -98,19 +121,21 @@ private struct UserPaneView: View {
                             Tile.security.open("?Privacy_Contacts")
                         }
                     } label: {
-                        Group {
-                            if appState.contactsStatus == .notDetermined {
-                                Image(systemName: "person.badge.shield.checkmark.fill").foregroundStyle(.white)
-                                    .padding(6)
-                                    .background(Color.green)
-                            } else {
-                                Image(systemName: "arrow.up.right.circle.fill")
-                                    .foregroundStyle(.white, .orange)
-                            }
+                        if appState.contactsStatus == .notDetermined {
+                            Text(localize("grant"))
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 4)
+                                .background(Color.green, in: Capsule())
+                                .contentShape(Capsule())
+                        } else {
+                            Image(systemName: "arrow.up.right.circle.fill")
+                                .foregroundStyle(.white, .orange)
+                                .font(.system(size: 16, weight: .bold))
+                                .clipShape(Circle())
+                                .contentShape(Circle())
                         }
-                        .font(.system(size: 16, weight: .bold))
-                        .clipShape(Circle())
-                        .contentShape(Circle())
                     }
                     .buttonStyle(.plain)
                     .help("Grant access to Contacts to display your user info")
